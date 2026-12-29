@@ -45,6 +45,12 @@ jobs:
           $env:TAURI_FRONTEND_PATH = $PWD.Path
           $env:CARGO_TARGET_DIR = Join-Path $PWD 'target'
           $env:MARIM_SIGNED_UPDATER = '0'
+          # Usa o instalador online oficial do WebView2 apenas se necessario no PC do usuario.
+          # Evita baixar o pacote offline de 127 MB durante a compilacao.
+          $configPath = 'app/tauri.release.conf.json'
+          $cfg = Get-Content $configPath -Raw | ConvertFrom-Json -AsHashtable
+          $cfg.bundle.windows.webviewInstallMode = @{ type = 'downloadBootstrapper'; silent = $true }
+          $cfg | ConvertTo-Json -Depth 40 | Set-Content $configPath -Encoding utf8
           if ($env:MARIM_UPDATE_PUBKEY -and $env:MARIM_UPDATE_ENDPOINT -and $env:TAURI_SIGNING_PRIVATE_KEY) {
             if ($env:MARIM_UPDATE_ENDPOINT -notmatch '^https://github\.com/[^/]+/[^/]+/releases/(latest/download|download/[^/]+)/latest\.json$') { throw 'URL de atualizacao Marim invalida.' }
             $configPath = 'app/tauri.release.conf.json'
